@@ -1,0 +1,26 @@
+workflows:
+  ios-workflow:
+    name: Build iOS IPA
+    instance_type: mac_mini_m2
+    scripts:
+      - name: Prepare and Build IPA
+        script: |
+          unzip www.zip -d extracted
+          if [ -d "extracted/www" ]; then
+            mv extracted/www game_files
+          else
+            mv extracted game_files
+          fi
+          npm install -g cordova
+          cordova create app com.mygame.car CarGame
+          rm -rf app/www/*
+          cp -r game_files/* app/www/
+          cd app
+          cordova platform add ios
+          cordova build ios --device -- --buildFlag="-UseModernBuildSystem=0" CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+          cd ..
+          mkdir -p Payload
+          cp -r app/platforms/ios/build/device/*.app Payload/
+          zip -r CarGame.ipa Payload
+    artifacts:
+      - CarGame.ipa
