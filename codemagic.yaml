@@ -17,10 +17,10 @@ workflows:
           cp -r game_files/* app/www/
           cd app
           cordova platform add ios
-          cordova build ios --device -- --buildFlag="-UseModernBuildSystem=0" CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+          xcodebuild -workspace platforms/ios/CarGame.xcworkspace -scheme CarGame -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
           cd ..
           mkdir -p Payload
-          cp -r app/platforms/ios/build/device/*.app Payload/
+          cp -r app/build/Build/Products/Release-iphoneos/*.app Payload/
           zip -r CarGame.ipa Payload
     artifacts:
       - CarGame.ipa
