@@ -1,0 +1,36 @@
+name: Build Un-signed iOS IPA
+on: [workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip game files
+        run: |
+          unzip www.zip -d extracted
+          if [ -d "extracted/www" ]; then
+            mv extracted/www game_files
+          else
+            mv extracted game_files
+          fi
+      - name: Setup Node & Cordova
+        run: npm install -g cordova
+      - name: Create Cordova Project
+        run: |
+          cordova create app com.mygame.car CarGame
+          rm -rf app/www/*
+          cp -r game_files/* app/www/
+          cd app
+          cordova platform add ios
+          cordova build ios --device -- --buildFlag="-UseModernBuildSystem=0" CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r app/platforms/ios/build/device/*.app Payload/
+          zip -r CarGame.ipa Payload
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: CarGame-IPA
+          path: CarGame.ipa
